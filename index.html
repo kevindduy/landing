@@ -730,24 +730,20 @@ document.addEventListener('keydown', () => standbyScreen.classList.remove('activ
 @keyframes kdLogo{from{opacity:0;transform:scale(.55) rotate(-12deg)}to{opacity:1;transform:none}}
 @keyframes kdFloat{from{margin-top:0}to{margin-top:-12px}}
 @keyframes kdGlare{0%,55%{opacity:0;transform:translateX(-46px)}70%{opacity:.85}100%{opacity:0;transform:translateX(46px)}}
-#kdReplay{position:fixed;left:14px;bottom:14px;z-index:99999;border:1px solid rgba(207,168,138,.7);background:rgba(23,18,16,.88);color:#f0e6db;border-radius:99px;padding:9px 14px;font-weight:800;cursor:pointer}
 @media (prefers-reduced-motion:reduce){#kdIntro *{animation:none!important;transition:none!important}}
 </style>
 <div id="kdIntro" role="dialog" aria-label="Intro">
   <svg class="kd-logo" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="kdGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6e8"/><stop offset=".45" stop-color="#cfa88a"/><stop offset=".62" stop-color="#fffaf0"/><stop offset="1" stop-color="#8b6d5c"/></linearGradient></defs><text x="60" y="92" text-anchor="middle" font-size="96" font-weight="950" fill="url(#kdGold)" font-family="Inter,system-ui,sans-serif">K</text><path class="kd-glare" d="M28 104L82 8h14L42 104z" fill="#fff"/></svg>
 </div>
-<button id="kdReplay" type="button" hidden>Replay intro</button>
 <script>
 (() => {
   const ci = document.getElementById('kdIntro');
-  const replay = document.getElementById('kdReplay');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let timer;
-  const finish = () => { clearTimeout(timer); ci.classList.add('done'); ci.style.pointerEvents='none'; replay.hidden=false; setTimeout(()=>ci.remove(),850); };
-  const play = () => { clearTimeout(timer); if(!ci.isConnected) document.body.appendChild(ci); ci.hidden=false; ci.style.pointerEvents=''; replay.hidden=true; ci.classList.remove('done'); void ci.offsetWidth; timer=setTimeout(finish, reduced?100:2600); };
+  const finish = () => { clearTimeout(timer); ci.classList.add('done'); ci.style.pointerEvents='none'; setTimeout(()=>ci.remove(),850); };
+  const play = () => { clearTimeout(timer); if(!ci.isConnected) document.body.appendChild(ci); ci.hidden=false; ci.style.pointerEvents=''; ci.classList.remove('done'); void ci.offsetWidth; timer=setTimeout(finish, reduced?100:2600); };
   ci.addEventListener('click', finish);
   addEventListener('keydown', e=>{ if(e.key==='Escape' && ci.isConnected) finish(); });
-  replay.addEventListener('click', play);
   play();
 })();
 </script>

@@ -720,5 +720,86 @@ document.getElementById('standby-toggle').addEventListener('click', () => standb
 standbyScreen.addEventListener('click', () => standbyScreen.classList.remove('active'));
 document.addEventListener('keydown', () => standbyScreen.classList.remove('active'));
 </script>
+
+<!-- Cinematic intro opener -->
+<style>
+#kdIntro{position:fixed;inset:0;z-index:100000;color:#f0e6db;overflow:hidden;font-family:Inter,system-ui,sans-serif}
+#kdIntro.done{pointer-events:none!important;visibility:hidden}
+.kd-panel{position:absolute;top:0;bottom:0;width:50.5%;background:radial-gradient(120% 90% at 50% 0%,#4a3b33 0%,#2a2422 58%,#171210 100%);transition:transform 1.05s cubic-bezier(.76,0,.24,1)}
+.kd-panel--l{left:0}.kd-panel--r{right:0}
+#kdIntro.done .kd-panel--l{transform:translateX(-102%)}#kdIntro.done .kd-panel--r{transform:translateX(102%)}
+.kd-stage{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;transition:opacity .55s,transform .55s}
+.kd-stage--load{opacity:0;visibility:hidden;transform:scale(.96)}
+#kdIntro.loading .kd-stage--title{opacity:0;visibility:hidden;transform:translateY(-24px)}
+#kdIntro.loading .kd-stage--load{opacity:1;visibility:visible;transform:none}
+#kdIntro.done .kd-stage{opacity:0}
+.kd-kicker{letter-spacing:.38em;font-size:clamp(11px,2.2vw,16px);font-weight:800;color:#cfa88a;margin:0;animation:kdFade .8s .15s both}
+.kd-title{margin:0;font-weight:950;line-height:.9;text-transform:uppercase}
+.kd-title span{display:block;overflow:hidden;animation:kdUp .95s cubic-bezier(.22,1,.36,1) both}
+.kd-title span:nth-child(1){font-size:clamp(30px,5vw,56px);color:#f0e6db}
+.kd-title span:nth-child(2){font-size:clamp(48px,10.5vw,118px);color:#cfa88a;animation-delay:.22s;text-shadow:0 6px 34px rgba(207,168,138,.4)}
+.kd-title span:nth-child(3){font-size:clamp(48px,10.5vw,118px);color:#9ab993;animation-delay:.44s;text-shadow:0 6px 34px rgba(154,185,147,.35)}
+@keyframes kdUp{from{transform:translateY(112%);opacity:0}to{transform:none;opacity:1}}
+@keyframes kdFade{from{opacity:0}to{opacity:1}}
+.kd-code{width:min(560px,92vw);text-align:left;background:rgba(10,8,7,.94);border:1px solid rgba(207,168,138,.5);border-radius:14px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.55);animation:kdCode .8s .75s both}
+@keyframes kdCode{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
+.kd-code__bar{display:flex;gap:7px;align-items:center;padding:9px 12px;background:rgba(255,255,255,.06);font:12px ui-monospace,monospace;color:#b8a69a}
+.kd-code__bar i{width:11px;height:11px;border-radius:50%;background:#d98a8a}.kd-code__bar i:nth-child(2){background:#d4b27a}.kd-code__bar i:nth-child(3){background:#9ab993}
+.kd-code pre{margin:0;padding:14px 16px;font:13px/1.65 ui-monospace,SFMono-Regular,monospace;color:#e8dccb;white-space:pre-wrap}
+.kd-code b{color:#9ab993}.kd-code em{color:#cfa88a;font-style:normal}
+.kd-logo{width:clamp(120px,22vw,190px);height:auto;filter:drop-shadow(0 0 36px rgba(207,168,138,.6));animation:kdLogo 1s cubic-bezier(.22,1,.36,1) both,kdFloat 1.8s ease-in-out infinite alternate}
+.kd-glare{opacity:0;animation:kdGlare 1.7s ease-in-out infinite}
+@keyframes kdLogo{from{opacity:0;transform:scale(.55) rotate(-12deg)}to{opacity:1;transform:none}}
+@keyframes kdFloat{from{margin-top:0}to{margin-top:-10px}}
+@keyframes kdGlare{0%,55%{opacity:0;transform:translateX(-46px)}70%{opacity:.8}100%{opacity:0;transform:translateX(46px)}}
+.kd-status{margin:0;font-weight:800;letter-spacing:.08em}
+.kd-bar{width:min(520px,82vw);height:9px;background:rgba(255,255,255,.16);border-radius:99px;overflow:hidden}
+.kd-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#9ab993,#cfa88a,#f0e6db)}
+#kdIntro.loading .kd-bar i{animation:kdLoad 2.25s linear both}
+@keyframes kdLoad{from{width:0}to{width:100%}}
+#kdSkip{position:absolute;right:18px;bottom:18px;z-index:2;border:1px solid rgba(240,230,219,.55);background:rgba(10,8,7,.75);color:#f0e6db;border-radius:99px;padding:10px 16px;font-weight:800;cursor:pointer}
+#kdReplay{position:fixed;left:14px;bottom:14px;z-index:99999;border:1px solid rgba(207,168,138,.7);background:rgba(23,18,16,.88);color:#f0e6db;border-radius:99px;padding:9px 14px;font-weight:800;cursor:pointer}
+@media (prefers-reduced-motion:reduce){#kdIntro *{animation:none!important;transition:none!important}}
+</style>
+<div id="kdIntro" role="dialog" aria-label="Kevin Duy Command Center intro">
+  <div class="kd-panel kd-panel--l"></div><div class="kd-panel kd-panel--r"></div>
+  <div class="kd-stage kd-stage--title">
+    <p class="kd-kicker">KEVIN DUY PRESENTS</p>
+    <h2 class="kd-title"><span>The</span><span>Command</span><span>Center</span></h2>
+    <div class="kd-code" aria-hidden="true"><div class="kd-code__bar"><i></i><i></i><i></i><span>landing.js</span></div><pre><code><b>import</b> { focus } <b>from</b> <em>'./kevin-duy'</em>
+<b>import</b> { systems } <b>from</b> <em>'./command-center'</em>
+<b>await</b> loadDashboard()</code></pre></div>
+  </div>
+  <div class="kd-stage kd-stage--load">
+    <svg class="kd-logo" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="kdGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6e8"/><stop offset=".45" stop-color="#cfa88a"/><stop offset=".62" stop-color="#fffaf0"/><stop offset="1" stop-color="#8b6d5c"/></linearGradient></defs><text x="60" y="92" text-anchor="middle" font-size="96" font-weight="950" fill="url(#kdGold)" font-family="Inter,system-ui,sans-serif">K</text><path class="kd-glare" d="M28 104L82 8h14L42 104z" fill="#fff"/></svg>
+    <p class="kd-status">Opening your Command Center…</p>
+    <div class="kd-bar"><i></i></div>
+  </div>
+  <button id="kdSkip" type="button">Skip intro</button>
+</div>
+<button id="kdReplay" type="button" hidden>Replay intro</button>
+<script>
+(() => {
+  const ci = document.getElementById('kdIntro');
+  const replay = document.getElementById('kdReplay');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let timers = [];
+  const clear = () => { timers.forEach(clearTimeout); timers = []; };
+  const finish = () => { clear(); ci.classList.add('done'); ci.style.pointerEvents = 'none'; replay.hidden = false; setTimeout(() => ci.remove(), 1150); };
+  const play = () => {
+    clear(); if (!ci.isConnected) document.body.appendChild(ci);
+    ci.hidden = false; ci.style.pointerEvents = ''; replay.hidden = true;
+    ci.classList.remove('done','loading'); void ci.offsetWidth;
+    if (reduced) { finish(); return; }
+    timers.push(setTimeout(() => ci.classList.add('loading'), 2600));
+    timers.push(setTimeout(finish, 5000));
+  };
+  document.getElementById('kdSkip').addEventListener('click', finish);
+  ci.addEventListener('click', e => { if (e.target === ci || e.target.closest('.kd-stage')) finish(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && ci.isConnected) finish(); });
+  replay.addEventListener('click', play);
+  play();
+})();
+</script>
 </body>
 </html>
